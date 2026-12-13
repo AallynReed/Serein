@@ -2182,8 +2182,8 @@ Server ordering, grouping, folder names and RGB colors use the normal-user
 The bounded adapter patches only the guild-folder subtree, retains unknown fields
 and guild positions, checks the freshly read data version, and requires a confirming
 response before changing the displayed layout. Conflicts and uncertain saves expose
-a refresh/retry action. Other-client changes require the rail context menu's explicit
-refresh; Gateway settings updates are not consumed in this slice.
+a refresh/retry action. A Gateway `USER_SETTINGS_PROTO_UPDATE` that touches folders reloads
+the layout, so changes from other clients appear without the rail context menu's refresh.
 Layouts left by other clients are normalized instead of rejected: a server listed
 twice keeps its first placement, ID-less multi-server entries become standalone
 servers, empty ID-less entries are dropped, zero or repeated folder IDs get a fresh
