@@ -211,8 +211,12 @@ pub fn set_activity(focused: bool, rtc_connected: bool) {
 	RTC_CONNECTED.store(rtc_connected, std::sync::atomic::Ordering::Relaxed);
 }
 
-/// `(focused, rtc_connected)` as last given to [`set_activity`].
+/// `(focused, rtc_connected)` as last given to [`set_activity`], or neither while the owner
+/// hides their use.
 pub fn activity() -> (bool, bool) {
+	if crate::shield::hides_use() {
+		return (false, false);
+	}
 	(
 		FOCUSED.load(std::sync::atomic::Ordering::Relaxed),
 		RTC_CONNECTED.load(std::sync::atomic::Ordering::Relaxed),
@@ -233,6 +237,10 @@ const HEARTBEAT_SESSION_IDLE: std::time::Duration = std::time::Duration::from_se
 /// One starts while the window is focused or a call is connected and ends after 30 idle
 /// minutes, as Acheron models it. It lives in memory only and no analytics event carries it.
 pub fn heartbeat_session() -> Option<(String, u64)> {
+	if crate::shield::hides_use() {
+		*HEARTBEAT_SESSION.lock().ok()? = None;
+		return None;
+	}
 	let (focused, rtc_connected) = activity();
 	let in_use = focused || rtc_connected;
 	let now = std::time::Instant::now();
@@ -355,8 +363,12 @@ static INSTALLATION: std::sync::RwLock<Option<String>> = std::sync::RwLock::new(
 
 /// Discord's installation ID for this device, sent as `X-Installation-ID` on REST and as
 /// `installation_id` in the Gateway identify (unofficial, observed in SakuraCord's desktop
-/// metadata). Serein never makes one up; without one, both are left out.
+/// metadata). Serein never makes one up; without one, or while the owner hides it, both are
+/// left out.
 pub fn installation_id() -> Option<String> {
+	if crate::shield::hides_installation() {
+		return None;
+	}
 	INSTALLATION.read().ok()?.clone()
 }
 

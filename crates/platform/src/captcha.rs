@@ -104,8 +104,7 @@ impl CaptchaView {
 					.header("Cache-Control", "no-store")
 					.header("Content-Security-Policy", "default-src 'none'; script-src https://hcaptcha.com https://*.hcaptcha.com; frame-src https://hcaptcha.com https://*.hcaptcha.com; connect-src https://hcaptcha.com https://*.hcaptcha.com; style-src 'unsafe-inline' https://hcaptcha.com https://*.hcaptcha.com; img-src data: https://hcaptcha.com https://*.hcaptcha.com; base-uri 'none'; form-action 'none'")
 					.body(Cow::Owned(if valid {html.as_bytes().to_vec()} else {Vec::new()})).expect("static response headers")
-			})
-			.with_url("discord://com/channels/@me");
+			});
 		// wry's macOS proxy needs a macOS 14 symbol, so macOS keeps the OS route.
 		#[cfg(target_os = "macos")]
 		let _ = proxy;
@@ -120,6 +119,11 @@ impl CaptchaView {
 		let view = builder
 			.build_as_child(parent.as_ref())
 			.map_err(|_| "The native verification window could not open.")?;
+		#[cfg(target_os = "windows")]
+		crate::webview_shield::attach(&view, Some(PAGE))
+			.ok()
+			.and_then(|()| view.load_url(PAGE).ok())
+			.ok_or("The native verification window could not open.")?;
 		#[cfg(target_os = "macos")]
 		load_page(&view, &html)?;
 		Ok(Self {

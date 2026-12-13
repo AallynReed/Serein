@@ -218,7 +218,7 @@ async fn read_build_number() {
 		#[cfg(not(test))]
 		{
 			let fetch = async {
-				let builder = browser_transport(Client::builder())
+				let builder = browser_transport(client_core::shield::builder())
 					.redirect(wreq::redirect::Policy::none())
 					.retry(wreq::retry::Policy::never())
 					.cookie_provider(device::store().clone());
@@ -462,7 +462,7 @@ pub(crate) fn browser_transport(builder: wreq::ClientBuilder) -> wreq::ClientBui
 		.user_agent(client_core::fingerprint::user_agent())
 }
 fn api_client(route: &client_core::network_bypass::Route) -> Result<Client, Failure> {
-	let builder = browser_transport(Client::builder())
+	let builder = browser_transport(client_core::shield::builder())
 		.redirect(wreq::redirect::Policy::none())
 		// Keep writes single-attempt, including attachment slot allocation.
 		.retry(wreq::retry::Policy::never())
@@ -510,7 +510,8 @@ impl DiscordApi {
 		// One attempt per process: a reconnect must not wait on an endpoint that gave no ID.
 		static ASKED: std::sync::atomic::AtomicBool = std::sync::atomic::AtomicBool::new(false);
 		// Without a route yet the request could only wait; a later connection asks instead.
-		if client_core::fingerprint::installation_id().is_some()
+		if client_core::shield::hides_installation()
+			|| client_core::fingerprint::installation_id().is_some()
 			|| !self.proxy.lock().await.ready()
 			|| ASKED.swap(true, std::sync::atomic::Ordering::Relaxed)
 		{
@@ -888,8 +889,10 @@ impl DiscordApi {
 			if let Some(prepare) = &mut prepare {
 				request = request.json(&prepare()?);
 			}
-			let response = current_identity(request).send().await.map_err(|_| {
-				if write {
+			let response = current_identity(request).send().await.map_err(|error| {
+				if client_core::shield::was_blocked(&error) {
+					Failure::ProtocolAt(client_core::shield::BLOCKED)
+				} else if write {
 					Failure::Ambiguous
 				} else {
 					Failure::Network

@@ -36,7 +36,7 @@ impl Metadata {
 
 /// One client per sharing session; no credentials, proxy, redirects, persistence or retries.
 pub fn client() -> Result<Client, &'static str> {
-	crate::browser_transport(Client::builder())
+	crate::browser_transport(client_core::shield::builder())
 		.https_only(true)
 		.no_proxy()
 		.redirect(wreq::redirect::Policy::none())
@@ -191,7 +191,7 @@ mod tests {
 				socket.write_all(response.as_bytes()).await.unwrap();
 			}
 		});
-		let client = Client::builder()
+		let client = client_core::shield::builder()
 			.no_proxy()
 			.redirect(wreq::redirect::Policy::none())
 			.timeout(Duration::from_secs(2))

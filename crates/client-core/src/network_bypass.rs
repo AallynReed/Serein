@@ -253,7 +253,7 @@ impl Relay {
 		let _guard = runtime.enter();
 		let listener = TcpListener::from_std(std_listener)?;
 		let (upstream, receiver) = watch::channel(Arc::new(Upstream::new(settings, credentials)));
-		let doh_client = wreq::Client::builder()
+		let doh_client = crate::shield::builder()
 			.no_proxy()
 			.redirect(wreq::redirect::Policy::none())
 			.timeout(DOH_TIMEOUT)
@@ -367,7 +367,7 @@ async fn probe_routes() -> Probe {
 /// True only for Discord's Gateway document: block pages can answer with any status.
 async fn reaches_discord(route: &Route, timeout: Duration) -> bool {
 	let Ok(client) = apply_route(
-		wreq::Client::builder().emulation(crate::fingerprint::emulation()),
+		crate::shield::builder().emulation(crate::fingerprint::emulation()),
 		route,
 	)
 	.redirect(wreq::redirect::Policy::none())

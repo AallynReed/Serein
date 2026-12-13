@@ -562,7 +562,7 @@ fn download(url: &str) -> Option<Vec<u8>> {
 		.build()
 		.ok()?;
 	runtime.block_on(async {
-		let client = wreq::Client::builder()
+		let client = client_core::shield::builder()
 			.no_proxy()
 			.redirect(wreq::redirect::Policy::none())
 			.timeout(Duration::from_secs(60))

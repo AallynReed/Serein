@@ -1,0 +1,8 @@
+disallowed-methods = [
+	{ path = "wreq::get", reason = "use client_core::shield::builder, so the privacy shield checks every request" },
+	{ path = "wreq::post", reason = "use client_core::shield::builder, so the privacy shield checks every request" },
+	{ path = "wreq::request", reason = "use client_core::shield::builder, so the privacy shield checks every request" },
+	{ path = "wreq::websocket", reason = "use client_core::shield::builder, so the privacy shield checks every request" },
+	{ path = "wreq::Client::builder", reason = "use client_core::shield::builder, so the privacy shield checks every request" },
+	{ path = "wreq::Client::new", reason = "use client_core::shield::builder, so the privacy shield checks every request" },
+]

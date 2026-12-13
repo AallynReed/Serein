@@ -86,7 +86,7 @@ const WEBSOCKET_HEADER_ORDER: [&str; 12] = [
 
 /// Returns a `wreq::ClientBuilder` with Serein's active network bypass/proxy applied.
 pub fn client_builder() -> wreq::ClientBuilder {
-	crate::network_bypass::apply_to_builder(wreq::Client::builder())
+	crate::network_bypass::apply_to_builder(crate::shield::builder())
 }
 
 /// Opens a WebSocket from discord.com's page origin with the browser TLS handshake
@@ -100,7 +100,7 @@ pub async fn websocket(
 		casing.insert(name);
 	}
 	let socket =
-		crate::network_bypass::apply_to_builder(wreq::Client::builder().emulation(emulation()))
+		crate::network_bypass::apply_to_builder(crate::shield::builder().emulation(emulation()))
 			.redirect(wreq::redirect::Policy::none())
 			.retry(wreq::retry::Policy::never())
 			.build()
@@ -114,7 +114,13 @@ pub async fn websocket(
 			.orig_headers(casing)
 			.send()
 			.await
-			.map_err(|_| "WebSocket connection failed")?
+			.map_err(|error| {
+				if crate::shield::was_blocked(&error) {
+					crate::shield::BLOCKED
+				} else {
+					"WebSocket connection failed"
+				}
+			})?
 			.into_websocket()
 			.await
 			.map_err(|_| "WebSocket handshake rejected")?;

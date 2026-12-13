@@ -41,6 +41,10 @@ rasterlottie = { version = "=0.2.2", default-features = false }
 # Same release as wreq's `ws`, so one tungstenite is built; TLS comes from wreq.
 tokio-tungstenite = { version = "=0.29.0", default-features = false, features = ["connect"] }
 futures-util = { version = "0.3", default-features = false, features = ["sink", "std"] }
+# Already built for wreq; the privacy shield is a layer on each of its clients.
+http = "1"
+tower-layer = "0.3"
+tower-service = "0.3"
 flate2 = "1"
 zeroize = "1.8"
 thiserror = "2"

@@ -686,7 +686,7 @@ fn package_status(package: &Option<Package>) -> String {
 	)
 }
 fn client() -> Result<wreq::Client, String> {
-	wreq::Client::builder()
+	client_core::shield::builder()
 		.https_only(true)
 		.no_proxy()
 		.user_agent(concat!("Serein/", env!("CARGO_PKG_VERSION")))
@@ -695,8 +695,12 @@ fn client() -> Result<wreq::Client, String> {
 		.timeout(Duration::from_secs(600))
 		.redirect(wreq::redirect::Policy::custom(|attempt| {
 			if attempt.previous.len() < 5
-				&& url::Url::parse(&attempt.uri.to_string()).is_ok_and(|url| trusted_url(&url))
-			{
+				&& url::Url::parse(&attempt.uri.to_string()).is_ok_and(|url| {
+					trusted_url(&url)
+						&& url.host_str().is_some_and(|host| {
+							client_core::shield::check("GET", host, url.path()).is_ok()
+						})
+				}) {
 				attempt.follow()
 			} else {
 				attempt.error("Untrusted update redirect")

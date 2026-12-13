@@ -20,6 +20,9 @@ tokio = { workspace = true, optional = true }
 url = { workspace = true, optional = true }
 futures-util = { workspace = true, optional = true }
 serde_json = { workspace = true, optional = true }
+http = { workspace = true, optional = true }
+tower-layer = { workspace = true, optional = true }
+tower-service = { workspace = true, optional = true }
 
 # Rename BoringSSL's symbols so they cannot collide with a system OpenSSL that WebKitGTK,
 # GStreamer or their plugins load into the process. Linux only: btls-sys still renames the
@@ -30,7 +33,7 @@ wreq = { workspace = true, optional = true, features = ["prefix-symbols"] }
 [features]
 default = ["transport"]
 # Browser handshake and WebSocket dialing; builds BoringSSL.
-transport = ["dep:wreq", "dep:wreq-util", "dep:tokio-tungstenite", "dep:tokio", "dep:url", "dep:futures-util", "dep:serde_json"]
+transport = ["dep:wreq", "dep:wreq-util", "dep:tokio-tungstenite", "dep:tokio", "dep:url", "dep:futures-util", "dep:serde_json", "dep:http", "dep:tower-layer", "dep:tower-service"]
 
 [dev-dependencies]
 tokio = { workspace = true, features = ["test-util"] }

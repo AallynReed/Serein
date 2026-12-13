@@ -1382,7 +1382,7 @@ async fn run(
 	let mut routed_client = move || {
 		client
 			.get(|route| {
-				client_core::network_bypass::apply_route(wreq::Client::builder(), route)
+				client_core::network_bypass::apply_route(client_core::shield::builder(), route)
 					.https_only(true)
 					.redirect(wreq::redirect::Policy::none())
 					.timeout(Duration::from_secs(15))
@@ -3921,7 +3921,7 @@ mod tests {
             }
 		});
 		// Only this private test seam accepts HTTP; production constructs fixed HTTPS CDN URLs.
-		let client = wreq::Client::builder()
+		let client = client_core::shield::builder()
 			.no_proxy()
 			.redirect(wreq::redirect::Policy::none())
 			.timeout(Duration::from_secs(2))

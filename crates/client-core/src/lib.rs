@@ -46,6 +46,7 @@ pub mod server_audit_log;
 pub mod server_integrations;
 pub mod server_roles;
 pub mod server_settings;
+pub mod shield;
 pub mod slowmode;
 pub mod startup_cache;
 pub mod thread_previews;

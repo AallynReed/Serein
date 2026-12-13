@@ -25,6 +25,8 @@ pub mod startup;
 pub mod system_theme;
 pub mod tray;
 pub mod video;
+#[cfg(target_os = "windows")]
+mod webview_shield;
 #[cfg(target_os = "macos")]
 pub mod window;
 pub mod window_effects;
@@ -584,7 +586,6 @@ impl LoginView {
 		let script =
 			include_str!("login-handoff.js").replace("__SEREIN_LOGIN_CAPABILITY__", &capability);
 		let builder = WebViewBuilder::new()
-			.with_url("https://discord.com/login")
 			.with_incognito(true)
 			.with_devtools(false)
 			.with_initialization_script_for_main_only(script, true)
@@ -607,6 +608,10 @@ impl LoginView {
 		let view = builder
 			.with_bounds(bounds(&parent))
 			.build_as_child(parent.as_ref())
+			.map_err(|_| Failure::Protocol)?;
+		#[cfg(target_os = "windows")]
+		webview_shield::attach(&view, None).map_err(|_| Failure::Protocol)?;
+		view.load_url("https://discord.com/login")
 			.map_err(|_| Failure::Protocol)?;
 		Ok(Self {
 			view,

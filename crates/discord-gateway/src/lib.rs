@@ -455,9 +455,8 @@ static ACTIVITY: std::sync::LazyLock<watch::Sender<(bool, bool)>> =
 /// identity carries it on REST, and an open Gateway connection beside its heartbeats.
 pub fn set_activity(focused: bool, rtc_connected: bool) {
 	client_core::fingerprint::set_activity(focused, rtc_connected);
-	ACTIVITY.send_if_modified(|current| {
-		std::mem::replace(current, (focused, rtc_connected)) != (focused, rtc_connected)
-	});
+	let reported = client_core::fingerprint::activity();
+	ACTIVITY.send_if_modified(|current| std::mem::replace(current, reported) != reported);
 }
 
 /// The use the desktop client reports in place of a bare heartbeat (unofficial opcode 40,

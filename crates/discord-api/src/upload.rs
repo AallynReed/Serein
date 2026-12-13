@@ -714,7 +714,7 @@ impl DiscordApi {
 			.map_err(|_| Failure::Network)?
 			.get(|route| {
 				client_core::network_bypass::apply_route(
-					crate::browser_transport(wreq::Client::builder()),
+					crate::browser_transport(client_core::shield::builder()),
 					route,
 				)
 				.redirect(wreq::redirect::Policy::none())
@@ -759,7 +759,13 @@ impl DiscordApi {
 			.body(wreq::Body::wrap_stream(stream))
 			.send()
 			.await
-			.map_err(|_| Failure::ProtocolAt("File upload failed; no message was sent"))?;
+			.map_err(|error| {
+				Failure::ProtocolAt(if client_core::shield::was_blocked(&error) {
+					client_core::shield::BLOCKED
+				} else {
+					"File upload failed; no message was sent"
+				})
+			})?;
 		if !response.status().is_success() {
 			return Err(Failure::ProtocolAt(
 				"File upload rejected; no message was sent",
