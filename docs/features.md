@@ -24,6 +24,7 @@ Capability status for the native client. Protocol-level classification and evide
 | **Profile Cards & Editing** | Implemented | On-demand profile popouts with banners, bios, badges, connections; native in-app editor for display name, bio, pronouns, and custom accent color with live preview |
 | **Server & Group Actions** | Implemented | Server dropdown with friend invites and leave server; group DM actions (edit name/icon preview, mute, leave) |
 | **Context Menus & Shortcuts** | Implemented | Right-click context menus for messages, media (save/copy), server channels, and members |
-| **Typing Indicators** | Implemented | Displays incoming typing with short expiry; Serein strictly avoids emitting outgoing typing signals |
+| **Typing Indicators** | Implemented | Displays incoming typing with short expiry; sends this account's typing unless Settings > Privacy shield turns it off |
+| **Privacy Shield** | Implemented | Every HTTP, WebSocket and voice connection is checked against block rules before it opens, with built-in tracking and promotion rules, custom rules, a list of recent requests, and switches that hide window focus, the installation ID and typing; the sign-in and captcha pages are covered on Windows only |
 | **Persistence & Drafts** | Implemented | Bounded SQLite cache for history, drafts, settings, and diagnostics; OS credential store for auth tokens; sanitary logout |
 | **Internationalization** | Partial | Bundled Inter font, CJK and Arabic font fallbacks included; full IME and bidirectional editing unverified |

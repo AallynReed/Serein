@@ -178,6 +178,9 @@ pub struct AppPreferences {
 	/// preferences, which therefore stay Direct. Proxy credentials live in the OS store.
 	#[serde(default)]
 	pub network_bypass: model::NetworkBypass,
+	/// Settings > Privacy shield. Absent in older preferences, which start with every built-in
+	/// rule on.
+	pub shield: model::Shield,
 	/// Plugin IDs whose menu, toolbar and composer entries stay grouped under the plugin's name
 	/// instead of where the plugin placed them; absent in older preferences, so every plugin
 	/// starts ungrouped. At most 64 IDs.
@@ -238,6 +241,7 @@ impl Default for AppPreferences {
 			diagnostics_log: diagnostics::Level::Off,
 			setup_done: false,
 			network_bypass: Default::default(),
+			shield: Default::default(),
 			grouped_plugins: Vec::new(),
 			plugin_bar_left: false,
 		}
@@ -276,6 +280,7 @@ impl AppPreferences {
 			// pauses Discord requests, without discarding every other preference.
 			&& self.network_bypass.proxy_url.len() <= model::network_bypass::MAX_URL_LEN
 			&& self.network_bypass.doh_url.len() <= model::network_bypass::MAX_URL_LEN
+			&& self.shield.is_valid()
 			&& [&self.voice_input, &self.voice_output]
 				.into_iter()
 				.all(|value| value.as_ref().is_none_or(|value| value.len() <= 1024))

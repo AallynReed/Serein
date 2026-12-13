@@ -175,6 +175,7 @@ mod server_settings;
 mod server_stickers;
 mod settings;
 mod setup;
+mod shield;
 mod shortcuts;
 mod skeleton;
 mod slowmode;
@@ -495,6 +496,8 @@ pub struct MessagingUi {
 	pub gpu_adapter: String,
 	/// Applied device-local proxy and DPI bypass settings; saved with app preferences.
 	pub network_bypass: model::NetworkBypass,
+	pub shield: model::Shield,
+	shield_page: shield::Page,
 	/// Settings > Network edits these until Apply.
 	pub network_draft: model::NetworkBypass,
 	/// Set by Apply; the desktop validates the draft and applies it.
@@ -2042,6 +2045,7 @@ impl MessagingUi {
 										"lib-title-bar-synthetic-data-no-network-or-local-storage",
 									));
 							}
+							self.shield_status(ui, rect.center().x + 90.0);
 							if !state.demo
 								&& state.auth != client_core::auth::AuthState::Authenticated
 								&& ui
@@ -5118,6 +5122,7 @@ impl MessagingUi {
                                 // Tell the conversation, as the official client does, unless
                                 // silent typing is on; a silent edit also leaves the cooldown unset.
                                 if edit.changed()
+                                    && !self.shield.hide_typing
                                     && !self.interface_tweak_on(extensions::InterfaceTweak::SilentTyping)
                                     && let Some(command) =
                                         state.prepare_typing(channel, std::time::Instant::now())
@@ -8781,6 +8786,12 @@ mod composer_tests {
 			1,
 			"disabling silent typing restores announcements without a hidden cooldown"
 		);
+
+		let mut hidden = edit_state();
+		hidden.gateway_connected = true;
+		hidden.drafts.remove(&channel);
+		view.shield.hide_typing = true;
+		assert_eq!(typed("c", &mut hidden, &mut view), 0);
 	}
 
 	fn edit_key(key: egui::Key) -> egui::Event {

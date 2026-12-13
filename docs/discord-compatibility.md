@@ -2995,6 +2995,34 @@ parameters, invalid origins/IDs and oversized metadata/files remain rejected.
 Offline regression tests cover admission only. Actual decoding and the issue's
 separate high-CPU playback report remain unverified and are not fixed here.
 
+## Privacy shield (December 13, 2026)
+
+`client_core::shield` decides every request before it is sent. All `wreq` clients come from
+`shield::builder()`, which `clippy.toml` enforces, so REST, Gateway, voice signalling, media,
+uploads, updates, dictionaries, plugin downloads and DNS-over-HTTPS share one gate. None of
+these clients follows redirects except the updater, whose policy checks each hop. Voice and
+stream UDP sockets ask the gate themselves. On Windows the sign-in and captcha webviews do too,
+through WebView2's `WebResourceRequested`; on macOS and Linux those two pages are not covered.
+The WebView2 runtime's own connections to Microsoft are outside Serein's control.
+
+Server-side route names in the built-in rules (`science`, `track`, `metrics`,
+`error-reporting-proxy`, promotions, quests and shop routes) are unofficial. Serein's own code
+calls none of them; they guard the sign-in page and later additions. Rules match whole route
+segments on Discord's API hosts, so an invite called `quests` is not affected. A refused REST
+request fails with its own message and is not retried.
+
+The page's three switches change what Serein reports, and are off by default:
+
+- Hiding use reports the window as unfocused and no call as connected in `client_app_state` and
+  Gateway opcode 40, and names no heartbeat session on REST or in opcode 41. This is what the
+  official client sends while it stays in the background. Discord still sees messages, voice
+  connections and presence.
+- Hiding the installation ID skips `GET /apex/experiments` and leaves out `X-Installation-ID`
+  and the identify field, which was Serein's behaviour before it read one.
+- Hiding typing sends no `POST /channels/{id}/typing`.
+
+How Discord weighs any of these differences is unverified. No live account was used.
+
 ## Network routing
 
 The former API Proxy extension capability has been removed; installed copies can no

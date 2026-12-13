@@ -22,6 +22,7 @@ enum Page {
 	Profile,
 	General,
 	Network,
+	Shield,
 	#[default]
 	Appearance,
 	Chat,
@@ -40,10 +41,11 @@ enum Page {
 }
 impl Page {
 	/// Every page in sidebar order; the narrow-window page picker lists them the same way.
-	const ALL: [Self; 16] = [
+	const ALL: [Self; 17] = [
 		Self::Account,
 		Self::Profile,
 		Self::MessagingPermissions,
+		Self::Shield,
 		Self::Storage,
 		Self::Appearance,
 		Self::Chat,
@@ -67,6 +69,7 @@ impl Page {
 				Self::Account,
 				Self::Profile,
 				Self::MessagingPermissions,
+				Self::Shield,
 				Self::Storage,
 			],
 		),
@@ -87,12 +90,17 @@ impl Page {
 		),
 		("section-customization", &[Self::Themes, Self::Extensions]),
 	];
-	/// The pages that make sense before signing in: how the app looks and starts, its language
-	/// and its updates. Everything else needs an account or a session.
+	/// The pages that make sense before signing in: how the app looks, starts and connects, its
+	/// language and its updates. Everything else needs an account or a session.
 	fn signed_out(self) -> bool {
 		matches!(
 			self,
-			Self::Appearance | Self::LanguageTime | Self::General | Self::Network | Self::Updates
+			Self::Appearance
+				| Self::LanguageTime
+				| Self::General
+				| Self::Network
+				| Self::Shield
+				| Self::Updates
 		)
 	}
 	/// Whether the page is offered: every page when signed in, the few above when not.
@@ -105,6 +113,7 @@ impl Page {
 			Self::Profile => "page-profile",
 			Self::General => "page-general",
 			Self::Network => "page-network",
+			Self::Shield => "page-shield",
 			Self::LanguageTime => "page-language-time",
 			Self::Appearance => "page-appearance",
 			Self::Chat => "page-chat",
@@ -128,6 +137,7 @@ impl Page {
 			Self::Profile => "description-profile",
 			Self::General => "description-general",
 			Self::Network => "description-network",
+			Self::Shield => "description-shield",
 			Self::LanguageTime => "description-language-time",
 			Self::Appearance => "description-appearance",
 			Self::Chat => "description-chat",
@@ -154,6 +164,9 @@ impl Page {
 			}
 			Self::Network => {
 				"network bypass proxy socks socks5 socks5h http https authentication password goodbyedpi dpi sni fragmentation cloudflare warp doh dns environment system"
+			}
+			Self::Shield => {
+				"privacy shield block rules tracking telemetry analytics science metrics sentry ads promotions quests nitro shop requests log connections focus installation id"
 			}
 			Self::Appearance => {
 				"appearance customization font typography import ttf otf primary accent hex window effects transparency blur gradient names cosmetics decorations theme dark light system mode zoom scale layout sidebar width people members member list reset colour color preset"
@@ -330,6 +343,12 @@ impl MessagingUi {
 		let mut commands = Vec::new();
 		self.settings_modal(ctx, state, &mut commands, true);
 	}
+	pub fn open_shield_settings(&mut self) {
+		self.settings.open = true;
+		self.settings.page = Page::Shield;
+		self.settings.query.clear();
+	}
+
 	pub fn open_update_settings(&mut self) {
 		self.settings.open = true;
 		self.settings.page = Page::Updates;
@@ -573,6 +592,7 @@ impl MessagingUi {
 										self.general_settings(ui, state.demo, signed_out)
 									}
 									Page::Network => self.network_settings(ui),
+									Page::Shield => self.shield_settings(ui),
 									Page::LanguageTime => self.language_time_settings(ui),
 									Page::Account => self.account_page(ui, state),
 									Page::Profile => self.settings.editor.show(

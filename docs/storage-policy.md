@@ -1310,6 +1310,14 @@ capture diagnostics. Do not use a real owner session in default tests. Synthetic
 redaction, UTF-8 byte/line limits, disabled and broken-output cases, and message delivery plus
 heartbeat sequencing after unsupported dispatches. No live interoperability claim follows.
 
+### Privacy shield
+
+The device preferences row keeps which built-in rules are off, up to 64 custom rules of 3 to 128
+bytes, and three switches. The list of recent requests is never written to disk or to the
+diagnostic log: it holds at most 200 entries in memory, each with a time, method, host (100
+characters), path (160 characters, without its query and with parts over 40 bytes, which may be
+tokens, left out) and outcome. It ends with the process.
+
 ### Opt-in diagnostic log
 
 Settings › Updates › Support & diagnostics chooses **Off**, **Errors**, **Errors and warnings**,

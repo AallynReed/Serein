@@ -2377,6 +2377,30 @@ impl Desktop {
 			}) {
 			// `--demo-settings` or `--demo-settings=account` etc.
 			messaging.preview_settings(&page);
+			if page.contains("shield") {
+				let _ = messaging.shield.add("media.tenor.com");
+				for (method, host, path, status) in [
+					("GET", "gateway.discord.gg", "/", 101),
+					(
+						"GET",
+						"discord.com",
+						"/api/v9/users/@me/settings-proto/1",
+						200,
+					),
+					("POST", "discord.com", "/api/v9/science", 0),
+					(
+						"GET",
+						"cdn.discordapp.com",
+						"/attachments/20/1/synthetic.png",
+						200,
+					),
+					("POST", "o1.ingest.sentry.io", "/api/1/envelope/", 0),
+				] {
+					if let Ok(ticket) = client_core::shield::check(method, host, path) {
+						ticket.finish(Some(status));
+					}
+				}
+			}
 		}
 		#[cfg(feature = "demo")]
 		if demo && std::env::args().any(|arg| arg == "--demo-plugin-interface") {

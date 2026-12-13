@@ -18,6 +18,8 @@ impl Settings {
 			..Self::default()
 		};
 		settings.state.failed = !settings.loaded;
+		// Before anything connects.
+		client_core::shield::configure(&settings.current.shield);
 		settings
 	}
 	pub fn save(&mut self, cache: Option<&crate::cache::Cache>, generation: u64) -> bool {
@@ -96,6 +98,7 @@ impl Settings {
 			diagnostics_log: ui.diagnostics_log,
 			setup_done: !ui.setup_pending,
 			network_bypass: ui.network_bypass.clone(),
+			shield: ui.shield.clone(),
 			grouped_plugins: ui.extensions.grouped().iter().cloned().collect(),
 			plugin_bar_left: ui.extensions.bar_left,
 		};
@@ -163,6 +166,7 @@ impl Settings {
 		ui.diagnostics_log = value.diagnostics_log;
 		ui.network_bypass = value.network_bypass.clone();
 		ui.network_draft = value.network_bypass.clone();
+		ui.shield = value.shield.clone();
 		ui.extensions
 			.set_grouped(value.grouped_plugins.iter().cloned().collect());
 		ui.extensions.bar_left = value.plugin_bar_left;
